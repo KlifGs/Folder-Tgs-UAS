@@ -1,1 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Produk</title>
 
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .card h3 {
+            font-size: 22px;
+            margin: 15px 0 10px;
+        }
+
+        .card p {
+            color: #666;
+            padding: 0 15px 15px;
+            font-size: 14px;
+        }
+
+        /* Tampilan HP */
+        @media (max-width: 600px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+            <img src="https://placehold.co/600x400" alt="Cilok Isi Ayam">
+            <h3>Cilok Isi Ayam</h3>
+            <p>Cilok kenyal dengan isian ayam yang gurih dan lezat.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://placehold.co/600x400" alt="Tahu Cilok Isi Ayam">
+            <h3>Tahu Cilok Isi Ayam</h3>
+            <p>Tahu pilihan dengan isian cilok ayam yang nikmat.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://placehold.co/600x400" alt="Cilok Original">
+            <h3>Cilok Original</h3>
+            <p>Cilok sederhana dengan cita rasa khas dan saus spesial.</p>
+        </div>
+
+        <div class="card">
+            <img src="https://placehold.co/600x400" alt="Cilok Pedas">
+            <h3>Cilok Pedas</h3>
+            <p>Cilok dengan sensasi pedas yang menggugah selera.</p>
+        </div>
+
+    </div>
+
+</body>
+</html>
