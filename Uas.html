@@ -2,95 +2,266 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Card Produk</title>
+  <meta charset="UTF-8">
+  <title>Web Toko dengan Pop-Up Struk</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; background: #f4f4f9; color: #333; }
+    nav { background: #2c3e50; padding: 15px 20px; display: flex; gap: 15px; position: sticky; top: 0; z-index: 10; }
+    nav button { background: none; border: none; color: #bdc3c7; font-size: 16px; cursor: pointer; padding: 8px 14px; border-radius: 5px; }
+    nav button.aktif { background: #3498db; color: white; font-weight: bold; }
+    .kontainer { padding: 20px; max-width: 650px; margin: auto; }
+    .halaman { display: none; }
+    .halaman.tampil { display: block; }
+    .kartu { background: white; padding: 15px; margin-bottom: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+    .info-produk h4 { margin: 0 0 5px 0; }
+    .info-produk span { color: #7f8c8d; font-size: 14px; }
+    button { cursor: pointer; border: none; border-radius: 5px; }
+    .btn-tambah { background: #27ae60; color: white; padding: 8px 14px; font-weight: bold; }
+    .btn-qty { background: #ecf0f1; color: #2c3e50; padding: 5px 10px; font-weight: bold; font-size: 16px; }
+    .btn-hapus { background: #e74c3c; color: white; padding: 6px 10px; margin-left: 8px; }
+    .kontrol-qty { display: flex; align-items: center; gap: 10px; }
+    .ringkasan-checkout { background: white; padding: 20px; border-radius: 8px; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+    .metode-pembayaran { text-align: left; margin-bottom: 18px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+    .metode-pembayaran h4 { margin: 0 0 10px 0; color: #2c3e50; }
+    .opsi-bayar { display: block; padding: 8px 10px; margin-bottom: 6px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; }
+    .opsi-bayar:hover { background: #eef5fc; border-color: #3498db; }
+    .total-harga { font-size: 20px; font-weight: bold; color: #2c3e50; margin-bottom: 15px; text-align: right; }
+    .btn-checkout { background: #e67e22; color: white; padding: 12px 24px; font-size: 16px; font-weight: bold; width: 100%; }
+    .btn-checkout:hover { background: #d35400; }
+    .btn-checkout:disabled { background: #bdc3c7; cursor: not-allowed; }
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f5f5f5;
-            margin: 0;
-            padding: 30px;
-        }
+    /* Gaya Jendela Pop-Up (Modal) */
+    .overlay-popup {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    .overlay-popup.muncul { display: flex; }
+    .kotak-popup {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 420px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      animation: munculAnimasi 0.25s ease-out;
+    }
+    @keyframes munculAnimasi {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    /* Efek membal saat tombol + Tambah ditekan */
+    .btn-tambah:active {
+      transform: scale(0.9);
+    }
+    .btn-tambah.sukses {
+      background-color: #2ecc71;
+      transform: scale(1.08);
+      transition: all 0.2s ease;
+    }
 
-        .container {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 25px;
-            max-width: 1000px;
-            margin: auto;
-        }
+    /* Animasi angka keranjang di navbar membesar sebentar */
+    @keyframes lompatBadge {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.6); color: #f1c40f; }
+      100% { transform: scale(1); }
+    }
+    #jumlah-badge {
+      display: inline-block;
+    }
+    .animasi-badge {
+      animation: lompatBadge 0.35s ease;
+    }
+    .header-struk { text-align: center; border-bottom: 2px dashed #ddd; padding-bottom: 12px; margin-bottom: 15px; }
+    .header-struk h3 { margin: 0; color: #27ae60; }
+    .baris-struk { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+    .footer-struk { border-top: 2px dashed #ddd; padding-top: 12px; margin-top: 12px; }
+    .btn-tutup-popup { background: #3498db; color: white; width: 100%; padding: 12px; font-size: 15px; font-weight: bold; margin-top: 15px; }
+  </style>
 
-        .card {
-            background-color: white;
-            border-radius: 10px;
-            overflow: hidden;
-            text-align: center;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-            transition: 0.3s;
-        }
+  <script>
+    let keranjang = JSON.parse(localStorage.getItem('keranjangToko')) || new Array();
 
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
-        }
+    function formatRupiah(angka) {
+      return 'Rp ' + angka.toLocaleString('id-ID');
+    }
 
-        .card img {
-            width: 100%;
-            height: 220px;
-            object-fit: cover;
-        }
+    function bukaHalaman(idHalaman, idMenu) {
+      document.querySelectorAll('.halaman').forEach(h => h.classList.remove('tampil'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('aktif'));
+      document.getElementById(idHalaman).classList.add('tampil');
+      document.getElementById(idMenu).classList.add('aktif');
+    }
 
-        .card h3 {
-            font-size: 22px;
-            margin: 15px 0 10px;
-        }
+    function tambahItem(nama, harga) {
+      const ada = keranjang.find(item => item.nama === nama);
+      if (ada) { ada.qty += 1; } else { keranjang.push({ nama: nama, harga: harga, qty: 1 }); }
+      simpanDanPerbarui();
+    }
 
-        .card p {
-            color: #666;
-            padding: 0 15px 15px;
-            font-size: 14px;
-        }
+    function ubahQty(index, ubah) {
+      keranjang[index].qty += ubah;
+      if (keranjang[index].qty <= 0) keranjang.splice(index, 1);
+      simpanDanPerbarui();
+    }
 
-        /* Tampilan HP */
-        @media (max-width: 600px) {
-            .container {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    function hapusItem(index) {
+      keranjang.splice(index, 1);
+      simpanDanPerbarui();
+    }
+
+    function aktifkanCheckout() {
+      const btn = document.getElementById('tombol-checkout');
+      btn.disabled = false;
+      btn.textContent = 'Checkout Sekarang ✔';
+    }
+
+    function resetPembayaran() {
+      document.querySelectorAll('input[name="pembayaran"]').forEach(r => r.checked = false);
+      const btn = document.getElementById('tombol-checkout');
+      btn.disabled = true;
+      btn.textContent = 'Pilih Metode Pembayaran Dulu';
+    }
+
+    function simpanDanPerbarui() {
+      localStorage.setItem('keranjangToko', JSON.stringify(keranjang));
+      perbaruiTampilan();
+    }
+
+    function perbaruiTampilan() {
+      const wadah = document.getElementById('wadah-item-terpilih');
+      const area = document.getElementById('area-checkout');
+      const totalQty = keranjang.reduce((tot, item) => tot + item.qty, 0);
+      document.getElementById('jumlah-badge').textContent = totalQty;
+      wadah.innerHTML = '';
+
+      if (keranjang.length === 0) {
+        wadah.innerHTML = '<p>Keranjang masih kosong. Silakan pilih produk di Halaman 1.</p>';
+        area.style.display = 'none';
+        resetPembayaran();
+        return;
+      }
+
+      let totalSemua = 0;
+      keranjang.forEach((item, index) => {
+        const sub = item.harga * item.qty;
+        totalSemua += sub;
+        wadah.innerHTML += '<div class="kartu"><div class="info-produk"><h4>' + item.nama + '</h4><span>' + formatRupiah(item.harga) + ' x ' + item.qty + ' = <b>' + formatRupiah(sub) + '</b></span></div><div class="kontrol-qty"><button class="btn-qty" onclick="ubahQty(' + index + ', -1)">-</button><span><b>' + item.qty + '</b></span><button class="btn-qty" onclick="ubahQty(' + index + ', 1)">+</button><button class="btn-hapus" onclick="hapusItem(' + index + ')">Hapus</button></div></div>';
+      });
+
+      document.getElementById('teks-total').textContent = formatRupiah(totalSemua);
+      area.style.display = 'block';
+    }
+
+    // Membuka jendela pop-up struk
+    function prosesCheckout() {
+      const metode = document.querySelector('input[name="pembayaran"]:checked');
+      if (!metode) return;
+
+      const daftarStruk = document.getElementById('daftar-item-struk');
+      daftarStruk.innerHTML = '';
+      let total = 0;
+
+      keranjang.forEach(item => {
+        const sub = item.harga * item.qty;
+        total += sub;
+        daftarStruk.innerHTML += '<div class="baris-struk"><span>' + item.nama + ' (' + item.qty + 'x)</span><b>' + formatRupiah(sub) + '</b></div>';
+      });
+
+      document.getElementById('struk-metode').textContent = metode.value;
+      document.getElementById('struk-total').textContent = formatRupiah(total);
+
+      // Tampilkan pop-up
+      document.getElementById('popup-struk').classList.add('muncul');
+    }
+
+    // Menutup pop-up & mengosongkan keranjang
+    function tutupPopup() {
+      document.getElementById('popup-struk').classList.remove('muncul');
+      keranjang.length = 0;
+      resetPembayaran();
+      simpanDanPerbarui();
+      bukaHalaman('halaman-1', 'menu-1');
+    }
+
+    window.onload = perbaruiTampilan;
+  </script>
 </head>
-
 <body>
 
-    <div class="container">
+  <nav>
+    <button id="menu-1" class="aktif" onclick="bukaHalaman('halaman-1', 'menu-1')">Halaman 1 (Produk)</button>
+    <button id="menu-2" onclick="bukaHalaman('halaman-2', 'menu-2')">Halaman 2 (Keranjang: <span id="jumlah-badge">0</span>)</button>
+  </nav>
 
-        <div class="card">
-            <img src="https://placehold.co/600x400" alt="Cilok Isi Ayam">
-            <h3>Cilok Isi Ayam</h3>
-            <p>Cilok kenyal dengan isian ayam yang gurih dan lezat.</p>
-        </div>
-
-        <div class="card">
-            <img src="https://placehold.co/600x400" alt="Tahu Cilok Isi Ayam">
-            <h3>Tahu Cilok Isi Ayam</h3>
-            <p>Tahu pilihan dengan isian cilok ayam yang nikmat.</p>
-        </div>
-
-        <div class="card">
-            <img src="https://placehold.co/600x400" alt="Cilok Original">
-            <h3>Cilok Original</h3>
-            <p>Cilok sederhana dengan cita rasa khas dan saus spesial.</p>
-        </div>
-
-        <div class="card">
-            <img src="https://placehold.co/600x400" alt="Cilok Pedas">
-            <h3>Cilok Pedas</h3>
-            <p>Cilok dengan sensasi pedas yang menggugah selera.</p>
-        </div>
-
+  <div class="kontainer">
+    <div id="halaman-1" class="halaman tampil">
+      <h2>Pilih Produk</h2>
+      <div class="kartu">
+        <div class="info-produk"><h4>Laptop Gaming</h4><span>Rp 12.500.000</span></div>
+        <button class="btn-tambah" onclick="tambahItem('Laptop Gaming', 12500000)">+ Tambah</button>
+      </div>
+      <div class="kartu">
+        <div class="info-produk"><h4>Mouse Wireless</h4><span>Rp 250.000</span></div>
+        <button class="btn-tambah" onclick="tambahItem('Mouse Wireless', 250000)">+ Tambah</button>
+      </div>
+      <div class="kartu">
+        <div class="info-produk"><h4>Keyboard Mechanical</h4><span>Rp 650.000</span></div>
+        <button class="btn-tambah" onclick="tambahItem('Keyboard Mechanical', 650000)">+ Tambah</button>
+      </div>
+      <div class="kartu">
+        <div class="info-produk"><h4>Headset Bluetooth</h4><span>Rp 400.000</span></div>
+        <button class="btn-tambah" onclick="tambahItem('Headset Bluetooth', 400000)">+ Tambah</button>
+      </div>
     </div>
+
+    <div id="halaman-2" class="halaman">
+      <h2>Keranjang Belanja</h2>
+      <div id="wadah-item-terpilih"></div>
+      <div id="area-checkout" class="ringkasan-checkout" style="display: none;">
+        <div class="metode-pembayaran">
+          <h4>Pilih Metode Pembayaran:</h4>
+          <label class="opsi-bayar"><input type="radio" name="pembayaran" value="Transfer Bank" onchange="aktifkanCheckout()"> Transfer Bank</label>
+          <label class="opsi-bayar"><input type="radio" name="pembayaran" value="E-Wallet" onchange="aktifkanCheckout()"> E-Wallet (GoPay / OVO / DANA)</label>
+          <label class="opsi-bayar"><input type="radio" name="pembayaran" value="QRIS" onchange="aktifkanCheckout()"> QRIS</label>
+          <label class="opsi-bayar"><input type="radio" name="pembayaran" value="COD" onchange="aktifkanCheckout()"> COD (Bayar di Tempat)</label>
+        </div>
+        <div class="total-harga">Total Bayar: <span id="teks-total">Rp 0</span></div>
+        <button id="tombol-checkout" class="btn-checkout" onclick="prosesCheckout()" disabled>
+          Pilih Metode Pembayaran Dulu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JENDELA POP-UP STRUK ================= -->
+  <div id="popup-struk" class="overlay-popup">
+    <div class="kotak-popup">
+      <div class="header-struk">
+        <h3>✔ Pesanan Berhasil!</h3>
+        <small>Ringkasan Transaksi Anda</small>
+      </div>
+      
+      <div id="daftar-item-struk"></div>
+      
+      <div class="footer-struk">
+        <div class="baris-struk">
+          <span>Metode Pembayaran:</span>
+          <b id="struk-metode">-</b>
+        </div>
+        <div class="baris-struk" style="font-size: 16px; color: #2c3e50; margin-top: 10px;">
+          <span>Total Pembayaran:</span>
+          <b id="struk-total">Rp 0</b>
+        </div>
+      </div>
+
+      <button class="btn-tutup-popup" onclick="tutupPopup()">Selesai & Tutup</button>
+    </div>
+  </div>
 
 </body>
 </html>
