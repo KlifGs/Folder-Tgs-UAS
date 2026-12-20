@@ -1,52 +1,22 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Katalog Produk</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 20px; background: #f4f6f9; }
-    .produk-card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .btn-tambah { background: #2980b9; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    .btn-tambah:hover { background: #1f6391; }
-  </style>
-</head>
-<body>
-
-  <h2>Daftar Menu / Produk</h2>
-
-  <div class="produk-card">
-    <div>
-      <b>Paket Nasi Ayam Bakar</b><br>
-      <small>Rp 25.000</small>
-    </div>
-    <button class="btn-tambah" onclick="tambahItem('Paket Nasi Ayam Bakar', 25000)">+ Tambah</button>
-  </div>
-
-  <div class="produk-card">
-    <div>
-      <b>Es Teh Manis</b><br>
-      <small>Rp 5.000</small>
-    </div>
-    <button class="btn-tambah" onclick="tambahItem('Es Teh Manis', 5000)">+ Tambah</button>
-  </div>
-
-  <script>
-    function tambahItem(nama, harga) {
-      let keranjang = JSON.parse(localStorage.getItem('keranjangToko')) || [];
-      
-      // Cek apakah produk sudah ada, jika ada tambahkan Qty-nya
-      let indexAda = keranjang.findIndex(item => item.nama === nama);
-      if (indexAda !== -1) {
-        keranjang[indexAda].qty += 1;
-      } else {
-        keranjang.push({ nama: nama, harga: harga, qty: 1 });
-      }
-
-      localStorage.setItem('keranjangToko', JSON.stringify(keranjang));
-      alert(nama + ' ditambahkan ke keranjang!');
+<script>
+  function tambahItem(nama, harga) {
+    // Ambil data dari memori tab (window.name)
+    let keranjang = [];
+    try {
+      keranjang = JSON.parse(window.name) || [];
+    } catch (e) {
+      keranjang = [];
     }
-  </script>
 
-</body>
-</html>
+    let indexAda = keranjang.findIndex(item => item.nama === nama);
+    if (indexAda !== -1) {
+      keranjang[indexAda].qty += 1;
+    } else {
+      keranjang.push({ nama: nama, harga: harga, qty: 1 });
+    }
+
+    // Simpan ke window.name agar terbaca di halaman Google Sites berikutnya
+    window.name = JSON.stringify(keranjang);
+    alert(nama + ' berhasil ditambahkan! Silakan buka halaman Checkout.');
+  }
+</script>
