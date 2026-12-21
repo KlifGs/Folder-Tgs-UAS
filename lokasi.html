@@ -16,10 +16,10 @@
       color: #ffffff;
     }
 
-    /* Bagian Header Atas (Sesuai tampilan Google Sites) */
+    /* Header Cokelat Tua */
     .hero-header {
       background-color: #6b4616;
-      padding: 50px 20px;
+      padding: 45px 20px;
       text-align: center;
       border-bottom: 4px solid #ffffff;
     }
@@ -45,36 +45,26 @@
       align-items: stretch;
     }
 
-    /* Kotak Peta & Foto */
+    /* Kotak Gambar */
     .card-box {
       background: #ffffff;
       border-radius: 6px;
       overflow: hidden;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      min-height: 260px;
-      display: flex;
-      flex-direction: column;
-    }
-    .card-box iframe {
-      width: 100%;
-      height: 100%;
-      min-height: 260px;
-      border: 0;
-      display: block;
+      height: 280px;
     }
     .card-box img {
       width: 100%;
       height: 100%;
-      min-height: 260px;
       object-fit: cover;
       display: block;
     }
 
-    /* Info Alamat Singkat di Bawah */
+    /* Baris Alamat & Tombol Buka Maps */
     .info-alamat {
       max-width: 900px;
       margin: 18px auto 0;
-      background: rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.25);
       padding: 12px 16px;
       border-radius: 8px;
       display: flex;
@@ -88,7 +78,7 @@
       background: #f39c12;
       color: #ffffff;
       text-decoration: none;
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 6px;
       font-weight: bold;
       font-size: 13px;
@@ -97,47 +87,40 @@
     .btn-maps:hover { background: #d35400; }
     .btn-maps:active { transform: scale(0.95); }
 
-    /* Responsif untuk layar HP kecil */
+    /* Tampilan di HP */
     @media (max-width: 600px) {
       .grid-lokasi {
         grid-template-columns: 1fr;
       }
-      .card-box, .card-box iframe, .card-box img {
-        min-height: 220px;
+      .card-box {
+        height: 230px;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Header Judul -->
   <header class="hero-header">
     <h1>Lokasi</h1>
   </header>
 
-  <!-- Konten Peta & Foto Gerobak -->
   <section class="lokasi-section">
     <div class="grid-lokasi">
       
-      <!-- Kotak Kiri: Google Maps -->
+      <!-- GAMBAR 1: PETA (Ganti 'peta.png' sesuai nama file gambar peta di GitHub) -->
       <div class="card-box">
-        <iframe 
-          src="https://google.com" 
-          allowfullscreen="" 
-          loading="lazy" 
-          referrerpolicy="no-referrer-when-downgrade">
-        </iframe>
+        <a href="https://google.com" target="_blank">
+          <img src="peta.png" alt="Peta Lokasi Cilok Isi Ayam 3 Putra">
+        </a>
       </div>
 
-      <!-- Kotak Kanan: Foto Gerobak Cilok -->
+      <!-- GAMBAR 2: FOTO GEROBAK (Ganti 'gerobak.jpg' sesuai nama file foto gerobak di GitHub) -->
       <div class="card-box">
-        <!-- Ganti 'gerobak-cilok.jpg' dengan nama file foto yang kamu upload ke GitHub -->
-        <img src="gerobak-cilok.jpg" alt="Gerobak Cilok Isi Ayam 3 Putra">
+        <img src="gerobak.jpg" alt="Gerobak Cilok Isi Ayam Tiga Putra">
       </div>
 
     </div>
 
-    <!-- Baris Alamat & Tombol Buka Maps -->
     <div class="info-alamat">
       <span>📍 Jl. Dr. Moh. Hatta, Pasar Baru (Sebelah Unand), Padang</span>
       <a class="btn-maps" href="https://google.com" target="_blank">
