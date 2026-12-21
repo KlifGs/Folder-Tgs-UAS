@@ -1,22 +1,71 @@
-<script>
-  function tambahItem(nama, harga) {
-    // Ambil data dari memori tab (window.name)
-    let keranjang = [];
-    try {
-      keranjang = JSON.parse(window.name) || [];
-    } catch (e) {
-      keranjang = [];
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu Cilok</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      padding: 20px; 
+      background: linear-gradient(135deg, #ffd200 0%, #f7971e 100%);
+      min-height: 100vh;
+      margin: 0; 
+      box-sizing: border-box;
     }
+    .container { max-width: 500px; margin: auto; }
+    h2 { color: #2c2c2c; text-align: center; margin-bottom: 20px; }
+    .produk-card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+    .btn-tambah { background: #e67e22; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-tambah:hover { background: #d35400; }
+    .btn-lanjut { display: block; text-align: center; background: #27ae60; color: white; padding: 14px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+    .btn-lanjut:hover { background: #219150; }
+  </style>
+</head>
+<body>
 
-    let indexAda = keranjang.findIndex(item => item.nama === nama);
-    if (indexAda !== -1) {
-      keranjang[indexAda].qty += 1;
-    } else {
-      keranjang.push({ nama: nama, harga: harga, qty: 1 });
+  <div class="container">
+    <h2>Daftar Menu Cilok</h2>
+
+    <div class="produk-card">
+      <div>
+        <b>Cilok Original</b><br>
+        <small>Rp 1.000</small>
+      </div>
+      <button class="btn-tambah" onclick="tambahItem('Cilok Original', 1000)">+ Tambah</button>
+    </div>
+
+    <div class="produk-card">
+      <div>
+        <b>Cilok Lapis Tahu</b><br>
+        <small>Rp 1.000</small>
+      </div>
+      <button class="btn-tambah" onclick="tambahItem('Cilok Lapis Tahu', 1000)">+ Tambah</button>
+    </div>
+
+    <a href="checkout.html" class="btn-lanjut">Lanjut ke Pembayaran (Checkout) →</a>
+  </div>
+
+  <script>
+    function tambahItem(nama, harga) {
+      let keranjang = [];
+      try {
+        keranjang = JSON.parse(localStorage.getItem('keranjangToko')) || [];
+      } catch (e) {
+        keranjang = [];
+      }
+
+      let indexAda = keranjang.findIndex(item => item.nama === nama);
+      if (indexAda !== -1) {
+        keranjang[indexAda].qty += 1;
+      } else {
+        keranjang.push({ nama: nama, harga: harga, qty: 1 });
+      }
+
+      localStorage.setItem('keranjangToko', JSON.stringify(keranjang));
+      alert(nama + ' berhasil ditambahkan!');
     }
+  </script>
 
-    // Simpan ke window.name agar terbaca di halaman Google Sites berikutnya
-    window.name = JSON.stringify(keranjang);
-    alert(nama + ' berhasil ditambahkan! Silakan buka halaman Checkout.');
-  }
-</script>
+</body>
+</html>
