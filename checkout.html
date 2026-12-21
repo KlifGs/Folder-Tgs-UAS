@@ -1,74 +1,168 @@
-<script>
-  let keranjang = [];
-  try {
-    keranjang = JSON.parse(window.name) || [];
-  } catch (e) {
-    keranjang = [];
-  }
-  
-  let totalBayar = 0;
-
-  function muatKeranjang() {
-    const wadah = document.getElementById('tampilan-keranjang');
-    wadah.innerHTML = '';
-    totalBayar = 0;
-
-    if (keranjang.length === 0) {
-      wadah.innerHTML = '<p style="color:#888;">Belum ada produk yang dipilih.</p>';
-      return;
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout & Struk</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      padding: 20px; 
+      background: linear-gradient(135deg, #ffd200 0%, #f7971e 100%);
+      min-height: 100vh;
+      margin: 0; 
+      box-sizing: border-box;
     }
+    .box-checkout { background: white; padding: 20px; border-radius: 12px; max-width: 450px; margin: auto; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+    .link-kembali { display: inline-block; margin-bottom: 15px; color: #e67e22; text-decoration: none; font-weight: bold; font-size: 14px; }
+    .item-keranjang { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 14px; }
+    .metode-box { margin: 15px 0; }
+    .metode-box label { display: block; margin: 8px 0; cursor: pointer; }
+    
+    .btn-checkout { width: 100%; padding: 14px; background: #27ae60; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .btn-checkout:disabled { background: #bdc3c7; cursor: not-allowed; }
 
-    keranjang.forEach(item => {
-      let subtotal = item.harga * item.qty;
-      totalBayar += subtotal;
-      wadah.innerHTML += `
-        <div class="item-keranjang">
-          <span>${item.nama} (${item.qty}x)</span>
-          <span>Rp ${subtotal.toLocaleString('id-ID')}</span>
-        </div>
-      `;
-    });
-
-    document.getElementById('total-sementara').innerText = 'Rp ' + totalBayar.toLocaleString('id-ID');
-  }
-
-  function pilihMetode(metode) {
-    const tombol = document.getElementById('tombol-checkout');
-    if (keranjang.length > 0) {
-      tombol.disabled = false;
-      tombol.innerText = 'Checkout Sekarang (' + metode + ')';
+    /* POP-UP STRUK */
+    .overlay-popup {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
     }
-    document.getElementById('struk-metode').innerText = metode;
-  }
+    .kotak-popup {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 380px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .header-struk { text-align: center; border-bottom: 1px dashed #ccc; padding-bottom: 12px; margin-bottom: 15px; }
+    .header-struk h3 { margin: 0; color: #27ae60; }
+    .baris-struk { display: flex; justify-content: space-between; margin: 8px 0; font-size: 14px; }
+    .footer-struk { border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 15px; }
+    .btn-tutup-popup { width: 100%; margin-top: 20px; padding: 12px; background: #2c3e50; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
 
-  function prosesCheckout() {
-    const daftarStruk = document.getElementById('daftar-item-struk');
-    daftarStruk.innerHTML = '';
+  <div class="box-checkout">
+    <a href="index.html" class="link-kembali">← Kembali Pilih Menu</a>
+    <h3>Ringkasan Pesanan</h3>
+    <div id="tampilan-keranjang"></div>
+    <p><b>Total Sementara: <span id="total-sementara">Rp 0</span></b></p>
 
-    keranjang.forEach(item => {
-      let subtotal = item.harga * item.qty;
-      daftarStruk.innerHTML += `
+    <div class="metode-box">
+      <b>Pilih Metode Pembayaran:</b>
+      <label><input type="radio" name="metode" value="QRIS" onchange="pilihMetode('QRIS')"> QRIS</label>
+      <label><input type="radio" name="metode" value="Transfer Bank" onchange="pilihMetode('Transfer Bank')"> Transfer Bank</label>
+      <label><input type="radio" name="metode" value="COD (Bayar di Tempat)" onchange="pilihMetode('COD')"> COD (Bayar di Tempat)</label>
+    </div>
+
+    <button id="tombol-checkout" class="btn-checkout" onclick="prosesCheckout()" disabled>
+      Pilih Metode Pembayaran Dulu
+    </button>
+  </div>
+
+  <!-- JENDELA POP-UP STRUK -->
+  <div id="popup-struk" class="overlay-popup">
+    <div class="kotak-popup">
+      <div class="header-struk">
+        <h3>✔ Pesanan Berhasil!</h3>
+        <small>Ringkasan Transaksi Anda</small>
+      </div>
+      <div id="daftar-item-struk"></div>
+      <div class="footer-struk">
         <div class="baris-struk">
-          <span>${item.nama} (${item.qty}x)</span>
-          <span>Rp ${subtotal.toLocaleString('id-ID')}</span>
+          <span>Metode Pembayaran:</span>
+          <b id="struk-metode">-</b>
         </div>
-      `;
-    });
+        <div class="baris-struk" style="font-size: 16px; color: #2c3e50; margin-top: 10px;">
+          <span>Total Pembayaran:</span>
+          <b id="struk-total">Rp 0</b>
+        </div>
+      </div>
+      <button class="btn-tutup-popup" onclick="tutupPopup()">Selesai & Tutup</button>
+    </div>
+  </div>
 
-    document.getElementById('struk-total').innerText = 'Rp ' + totalBayar.toLocaleString('id-ID');
-    document.getElementById('popup-struk').style.display = 'flex';
-  }
+  <script>
+    let keranjang = [];
+    try {
+      keranjang = JSON.parse(localStorage.getItem('keranjangToko')) || [];
+    } catch (e) {
+      keranjang = [];
+    }
+    let totalBayar = 0;
 
-  function tutupPopup() {
-    document.getElementById('popup-struk').style.display = 'none';
-    window.name = ''; // Kosongkan memori setelah transaksi selesai
-    keranjang = [];
+    function muatKeranjang() {
+      const wadah = document.getElementById('tampilan-keranjang');
+      wadah.innerHTML = '';
+      totalBayar = 0;
+
+      if (keranjang.length === 0) {
+        wadah.innerHTML = '<p style="color:#888;">Belum ada menu yang dipilih.</p>';
+        return;
+      }
+
+      keranjang.forEach(item => {
+        let subtotal = item.harga * item.qty;
+        totalBayar += subtotal;
+        wadah.innerHTML += `
+          <div class="item-keranjang">
+            <span>${item.nama} (${item.qty}x)</span>
+            <span>Rp ${subtotal.toLocaleString('id-ID')}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById('total-sementara').innerText = 'Rp ' + totalBayar.toLocaleString('id-ID');
+    }
+
+    function pilihMetode(metode) {
+      const tombol = document.getElementById('tombol-checkout');
+      if (keranjang.length > 0) {
+        tombol.disabled = false;
+        tombol.innerText = 'Checkout Sekarang (' + metode + ')';
+      }
+      document.getElementById('struk-metode').innerText = metode;
+    }
+
+    function prosesCheckout() {
+      const daftarStruk = document.getElementById('daftar-item-struk');
+      daftarStruk.innerHTML = '';
+
+      keranjang.forEach(item => {
+        let subtotal = item.harga * item.qty;
+        daftarStruk.innerHTML += `
+          <div class="baris-struk">
+            <span>${item.nama} (${item.qty}x)</span>
+            <span>Rp ${subtotal.toLocaleString('id-ID')}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById('struk-total').innerText = 'Rp ' + totalBayar.toLocaleString('id-ID');
+      document.getElementById('popup-struk').style.display = 'flex';
+    }
+
+    function tutupPopup() {
+      document.getElementById('popup-struk').style.display = 'none';
+      localStorage.removeItem('keranjangToko');
+      keranjang = [];
+      muatKeranjang();
+
+      const tombol = document.getElementById('tombol-checkout');
+      tombol.disabled = true;
+      tombol.innerText = 'Pilih Metode Pembayaran Dulu';
+    }
+
     muatKeranjang();
+  </script>
 
-    const tombol = document.getElementById('tombol-checkout');
-    tombol.disabled = true;
-    tombol.innerText = 'Pilih Metode Pembayaran Dulu';
-  }
-
-  muatKeranjang();
-</script>
+</body>
+</html>
