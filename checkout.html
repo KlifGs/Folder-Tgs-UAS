@@ -15,8 +15,16 @@
     }
     .box-checkout { background: white; padding: 20px; border-radius: 12px; max-width: 450px; margin: auto; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
     .link-kembali { display: inline-block; margin-bottom: 15px; color: #e67e22; text-decoration: none; font-weight: bold; font-size: 14px; }
-    .item-keranjang { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 14px; }
-    .detail-catatan { display: block; font-size: 12px; color: #7f8c8d; margin-top: 2px; }
+    .item-keranjang { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 14px; }
+    .box-extra-info {
+      background: #fff8e7;
+      border-left: 4px solid #f39c12;
+      padding: 8px 12px;
+      margin: 12px 0;
+      font-size: 13px;
+      color: #555;
+      border-radius: 4px;
+    }
     .metode-box { margin: 15px 0; }
     .metode-box label { display: block; margin: 8px 0; cursor: pointer; }
     
@@ -36,6 +44,7 @@
     .btn-checkout:active:not(:disabled) { transform: scale(0.96); }
     .btn-checkout:disabled { background: #bdc3c7; cursor: not-allowed; }
 
+    /* POP-UP STRUK */
     .overlay-popup {
       display: none;
       position: fixed;
@@ -57,7 +66,7 @@
     }
     .header-struk { text-align: center; border-bottom: 1px dashed #ccc; padding-bottom: 12px; margin-bottom: 15px; }
     .header-struk h3 { margin: 0; color: #27ae60; }
-    .baris-struk { display: flex; justify-content: space-between; align-items: flex-start; margin: 8px 0; font-size: 14px; }
+    .baris-struk { display: flex; justify-content: space-between; margin: 8px 0; font-size: 14px; }
     .footer-struk { border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 15px; }
     .btn-tutup-popup { 
       width: 100%; 
@@ -85,12 +94,14 @@
     <a href="index.html" class="link-kembali">← Kembali Pilih Menu</a>
     <h3>Ringkasan Pesanan</h3>
     <div id="tampilan-keranjang"></div>
+    <div class="box-extra-info">
+      <b>Tambahan Extra:</b> <span id="info-extra">Tidak ada</span>
+    </div>
     <p><b>Total Sementara: <span id="total-sementara">Rp 0</span></b></p>
 
     <div class="metode-box">
       <b>Pilih Metode Pembayaran:</b>
       <label><input type="radio" name="metode" value="QRIS" onchange="pilihMetode(this.value)"> QRIS</label>
-      <label><input type="radio" name="metode" value="Transfer Bank" onchange="pilihMetode(this.value)"> Transfer Bank</label>
       <label><input type="radio" name="metode" value="COD (Bayar di Tempat)" onchange="pilihMetode(this.value)"> COD (Bayar di Tempat)</label>
     </div>
 
@@ -99,6 +110,7 @@
     </button>
   </div>
 
+  <!-- JENDELA POP-UP STRUK -->
   <div id="popup-struk" class="overlay-popup">
     <div class="kotak-popup">
       <div class="header-struk">
@@ -107,6 +119,10 @@
       </div>
       <div id="daftar-item-struk"></div>
       <div class="footer-struk">
+        <div class="baris-struk">
+          <span>Tambahan Extra:</span>
+          <b id="struk-extra">-</b>
+        </div>
         <div class="baris-struk">
           <span>Metode Pembayaran:</span>
           <b id="struk-metode">-</b>
@@ -122,36 +138,30 @@
 
   <script>
     let keranjang = [];
+    let extraList = [];
     try {
       keranjang = JSON.parse(localStorage.getItem('keranjangToko')) || [];
+      extraList = JSON.parse(localStorage.getItem('extraToko')) || [];
     } catch (e) {
       keranjang = [];
+      extraList = [];
     }
 
     let totalBayar = 0;
     let metodeTerpilih = '';
 
-    function buatBarisItem(className, item) {
-      const subtotal = item.harga * item.qty;
+    function buatBaris(className, kiri, kanan) {
       const div = document.createElement('div');
       div.className = className;
 
-      const kiri = document.createElement('div');
-      const judul = document.createElement('span');
-      judul.textContent = `${item.nama} (${item.qty}x)`;
+      const spanKiri = document.createElement('span');
+      spanKiri.textContent = kiri;
 
-      const catatan = document.createElement('small');
-      catatan.className = 'detail-catatan';
-      catatan.textContent = `Tambahan: ${item.catatan || 'Polos'}`;
+      const spanKanan = document.createElement('span');
+      spanKanan.textContent = kanan;
 
-      kiri.appendChild(judul);
-      kiri.appendChild(catatan);
-
-      const kanan = document.createElement('span');
-      kanan.textContent = `Rp ${subtotal.toLocaleString('id-ID')}`;
-
-      div.appendChild(kiri);
-      div.appendChild(kanan);
+      div.appendChild(spanKiri);
+      div.appendChild(spanKanan);
       return div;
     }
 
@@ -159,6 +169,9 @@
       const wadah = document.getElementById('tampilan-keranjang');
       wadah.innerHTML = '';
       totalBayar = 0;
+
+      const teksExtra = extraList.length > 0 ? extraList.join(' & ') : 'Tidak ada (Polos)';
+      document.getElementById('info-extra').textContent = teksExtra;
 
       if (keranjang.length === 0) {
         const p = document.createElement('p');
@@ -170,8 +183,11 @@
       }
 
       keranjang.forEach(item => {
-        totalBayar += item.harga * item.qty;
-        wadah.appendChild(buatBarisItem('item-keranjang', item));
+        const subtotal = item.harga * item.qty;
+        totalBayar += subtotal;
+        wadah.appendChild(
+          buatBaris('item-keranjang', `${item.nama} (${item.qty}x)`, `Rp ${subtotal.toLocaleString('id-ID')}`)
+        );
       });
 
       document.getElementById('total-sementara').textContent = 'Rp ' + totalBayar.toLocaleString('id-ID');
@@ -194,9 +210,14 @@
       daftarStruk.innerHTML = '';
 
       keranjang.forEach(item => {
-        daftarStruk.appendChild(buatBarisItem('baris-struk', item));
+        const subtotal = item.harga * item.qty;
+        daftarStruk.appendChild(
+          buatBaris('baris-struk', `${item.nama} (${item.qty}x)`, `Rp ${subtotal.toLocaleString('id-ID')}`)
+        );
       });
 
+      const teksExtra = extraList.length > 0 ? extraList.join(' & ') : 'Tidak ada (Polos)';
+      document.getElementById('struk-extra').textContent = teksExtra;
       document.getElementById('struk-total').textContent = 'Rp ' + totalBayar.toLocaleString('id-ID');
       document.getElementById('popup-struk').style.display = 'flex';
     }
@@ -204,7 +225,9 @@
     function tutupPopup() {
       document.getElementById('popup-struk').style.display = 'none';
       localStorage.removeItem('keranjangToko');
+      localStorage.removeItem('extraToko');
       keranjang = [];
+      extraList = [];
       metodeTerpilih = '';
       muatKeranjang();
 
